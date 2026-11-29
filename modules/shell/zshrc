@@ -23,6 +23,7 @@ alias la="tree"
 
 alias v="nvim"
 alias c="bat"
+alias j="just"
 
 alias lgt="lazygit"
 
