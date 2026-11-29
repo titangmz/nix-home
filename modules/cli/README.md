@@ -3,7 +3,7 @@
 General command-line packages, including `curl`, `vim`, `wget`, `mtr`, `dig`, `unzip`, `jq`, `yq-go` (`yq`), `just`, `hyperfine`, and `watchexec`. The Eza theme is `eza-theme.yml`.
 
 `gum` is available in every profile for interactive repository tools, including
-the desktop monitor setup wizard.
+the default `just` command menu and the desktop monitor setup wizard.
 
 `watch` repeats a command at a regular interval, for example `watch -n 2 date`.
 It is available in the server profile and every workstation profile, including macOS.

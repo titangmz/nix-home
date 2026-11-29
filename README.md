@@ -25,6 +25,11 @@ The profile is remembered. Files already in the way are renamed with a `.nix-hom
 just switch
 ```
 
+Run `just` for a searchable Gum command menu. Select a command with Enter;
+Ctrl+C cancels. Required arguments are prompted for, and cleanup and
+logout ask for confirmation. Outside a terminal, or without Gum, it lists
+commands instead. `just --list` always prints the list.
+
 Any profile except `nixos` works on any supported OS, NixOS included.
 
 ## Everyday controls

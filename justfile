@@ -1,8 +1,8 @@
 set positional-arguments := true
 
-# List available commands.
+# Open the interactive command menu (or list commands outside a terminal).
 default:
-    @just --list
+    @bash ./scripts/menu.sh
 
 # Apply a profile; name it once and later runs reuse it. The nixos profile switches the system too.
 switch *args:

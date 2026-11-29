@@ -104,6 +104,22 @@ in
     SWITCH_SCRIPT=${../scripts/switch.sh} python ${./test_switch.py}
     BOOTSTRAP_SCRIPT=${../bootstrap.sh} python ${./test_bootstrap.py}
   '';
+  menu =
+    pythonCheck "menu"
+      {
+        inputs = [
+          pkgs.bash
+          pkgs.just
+          pkgs.jq
+        ];
+        env = {
+          MENU_SCRIPT = "${self}/scripts/menu.sh";
+          MENU_JUSTFILE = "${self}/justfile";
+        };
+      }
+      ''
+        python ${./test_menu.py}
+      '';
   # Commands installed into ~/.local/bin on every profile.
   bin-scripts = pythonCheck "bin-scripts" { inputs = [ pkgs.bash ]; } ''
     SCRIPTS_BIN=${../modules/scripts/bin} python ${./test_bin_scripts.py}
