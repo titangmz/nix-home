@@ -3,6 +3,8 @@
 {
   home.packages = with pkgs; [
     cowsay
+    gh
+    glab
     lolcat
     rustscan
     tor

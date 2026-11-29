@@ -12,4 +12,4 @@ It is available in the server profile and every workstation profile, including m
 
 After applying this configuration, open a new terminal or run `exec zsh`. If an already running agent still reports `No pinentry`, run `gpgconf --reload gpg-agent`, then retry `pass show <entry>`. A `No secret key` error instead requires importing the matching secret key, including its encryption subkey; importing only the public key permits inserts but cannot decrypt entries. List secret keys with `gpg --list-secret-keys --keyid-format long`.
 
-`extras` adds cowsay, lolcat, rustscan, tor, and torsocks. Only `profiles/workstation.nix` imports it, so servers stay lean.
+`extras` adds cowsay, lolcat, rustscan, tor, torsocks, and the GitHub and GitLab CLIs (`gh` and `glab`). Their logins stay local data in `~/.config/gh` and glab's own config directory. Only `profiles/workstation.nix` imports it, so servers stay lean.
