@@ -42,6 +42,10 @@ Windows number from 1 and renumber when one closes, so they always run 1 to n. O
 
 ## Appearance
 
+Window tabs reset text attributes so their labels have no underline. Labels show the final component
+of the pane title, so a shell path such as `~/workspace/configs/whisper` appears
+as `whisper`, while an application title such as `codex` stays as is.
+
 Each pane has a full rounded outline. The entire focused outline uses the theme's accent colour; inactive outlines use its border colour. Neighbouring panes have two border columns or rows, so each outline belongs to one pane. Pane titles are hidden.
 
 This requires the development tmux revision `9db7c8259d15f15575743427b8efb33c622aa9cf` (`next-3.9`), pinned in `default.nix`. The Catppuccin 2.1.3 patch removes its popup styling block because this tmux no longer accepts `popup-style` or `popup-border-style`. Revisit both overrides when a stable tmux release includes `pane-border-type` and Catppuccin supports it.
