@@ -62,6 +62,8 @@ in
     xdg.userDirs = {
       enable = true;
       createDirectories = true;
+      # Apps read user-dirs.dirs; no session environment exports are needed.
+      setSessionVariables = false;
       download = "$HOME/Downloads";
       pictures = "$HOME/Pictures";
       desktop = null;
