@@ -18,6 +18,7 @@ just switch --dry-run            # preview; on nixos, builds the system without 
 just clean                       # delete old generations and unused store paths (no rollback)
 just update                      # update flake inputs, then run the checks
 just reload                      # Hyprland: reload after editing hyprland.lua
+just reload-tmux                 # reload the installed tmux config in the current server
 ```
 
 Always use the `path:` flake URL. It includes uncommitted and untracked files, which a plain git flake would ignore.

@@ -38,6 +38,11 @@ Keep this reference current whenever tmux controls change. A prefix shortcut mea
 
 Mouse support is enabled: click to focus a pane, drag pane borders to resize, and scroll to browse history.
 
+Run `just reload-tmux` to reload the installed configuration in the current tmux
+server. After editing this module, run `just switch` first to generate and install
+the updated configuration. Reloading does not remove bindings deleted from the
+configuration or upgrade the running server's binary.
+
 Windows number from 1 and renumber when one closes, so they always run 1 to n. On macOS, use the left Option key for Alt shortcuts: `modules/ghostty` configures it to act as Alt, while right Option still types special characters. Kitty sends Alt as is. Tmux handles these prefix-free Alt shortcuts before the application inside the pane.
 
 ## Appearance

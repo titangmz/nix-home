@@ -36,6 +36,10 @@ check:
 reload:
     hyprctl reload config-only
 
+# Reload the installed tmux configuration in the current server.
+reload-tmux:
+    tmux source-file "$HOME/.config/tmux/tmux.conf"
+
 # Restart the wallpaper service after changing the local override.
 wallpaper:
     systemctl --user restart desktop-wallpaper.service
