@@ -29,6 +29,9 @@ in
 
   programs.zsh = {
     enable = true;
+    # macOS updates can remove the installer's /etc/zshrc hook. Load Nix
+    # in user startup before interactive integrations (and in script shells).
+    envExtra = lib.mkIf pkgs.stdenv.isDarwin (builtins.readFile ./nix-init.zsh);
     # modules/zoxide provides `z`, so no Oh My Zsh plugins are loaded.
     oh-my-zsh.enable = true;
     autosuggestion.enable = true;

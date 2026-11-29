@@ -4,6 +4,13 @@ Zsh, the Bash handoff to Zsh, Atuin, and the Roundy prompt. Prompt colors come f
 
 Directory jumping is zoxide, from `modules/zoxide`.
 
+On macOS, the managed `.zshenv` sources the official installer's
+`/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh` when it exists,
+before interactive integrations start. This keeps Nix available in new Zsh
+shells if a macOS update removes the installer's `/etc/zshrc` hook
+([upstream issue and workaround](https://nix.dev/guides/troubleshooting#macos-update-breaks-nix-installation)).
+The installer script guards against repeated initialization.
+
 Direnv and nix-direnv are enabled in every profile through base, with Zsh integration.
 To load a project's `flake.nix` development shell when entering its directory,
 add `use flake` to the project's `.envrc`, then run `direnv allow` there once.

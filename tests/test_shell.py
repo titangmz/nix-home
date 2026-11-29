@@ -1,4 +1,4 @@
-"""Exercise SSH dispatch with local and remote terminal environments."""
+"""Exercise Nix startup and SSH dispatch with isolated shell environments."""
 
 import os
 from pathlib import Path
@@ -9,6 +9,45 @@ import unittest
 
 
 ZSHRC = Path(os.environ.get("SHELL_ZSHRC", Path(__file__).resolve().parents[1] / "modules/shell/zshrc"))
+NIX_INIT = Path(os.environ.get("SHELL_NIX_INIT", ZSHRC.with_name("nix-init.zsh")))
+
+
+@unittest.skipUnless(os.environ.get("SHELL_TEST_NIX_INIT", "true") == "true",
+                     "Nix startup fallback is macOS-only")
+class NixStartupTests(unittest.TestCase):
+    def startup(self, installed):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            profile = root / "nix-daemon.sh"
+            if installed:
+                binary = root / "bin"
+                binary.mkdir()
+                nix = binary / "nix"
+                nix.write_text('#!/bin/sh\nprintf "nix recovered\\n"\n')
+                nix.chmod(0o755)
+                profile.write_text(f'export PATH="{binary}:$PATH"\n')
+            # Redirect the system-owned installer path into our fixture.
+            startup = NIX_INIT.read_text().replace(
+                "/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh", str(profile))
+            (root / ".zshenv").write_text(startup)
+            env = dict(os.environ, HOME=directory, ZDOTDIR=directory, PATH="")
+            return subprocess.run(
+                [shutil.which("zsh"), "-d", "-c",
+                 'if command -v nix >/dev/null; then nix; else print "nix unavailable"; fi'],
+                env=env, capture_output=True, text=True,
+            )
+
+    def test_startup_recovers_nix_without_system_zshrc_hook(self):
+        result = self.startup(installed=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "nix recovered\n")
+        self.assertEqual(result.stderr, "")
+
+    def test_startup_succeeds_without_installer_script(self):
+        result = self.startup(installed=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "nix unavailable\n")
+        self.assertEqual(result.stderr, "")
 
 
 class SshTests(unittest.TestCase):

@@ -74,9 +74,18 @@ in
         mkdir -p "$HOME"
         python ${./test_tmux.py}
       '';
-  shell = pythonCheck "shell" { inputs = [ pkgs.zsh ]; } ''
-    SHELL_ZSHRC=${../modules/shell/zshrc} python ${./test_shell.py}
-  '';
+  shell =
+    pythonCheck "shell"
+      {
+        inputs = [ pkgs.zsh ];
+        env = {
+          SHELL_NIX_INIT = pkgs.writeText "shell-nix-init.zsh" server.config.programs.zsh.envExtra;
+          SHELL_TEST_NIX_INIT = lib.boolToString pkgs.stdenv.isDarwin;
+        };
+      }
+      ''
+        SHELL_ZSHRC=${../modules/shell/zshrc} python ${./test_shell.py}
+      '';
   # Every shell script, including the template without a shebang, plus Nix lints.
   lint =
     pkgs.runCommand "lint-check"
