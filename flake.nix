@@ -33,6 +33,8 @@
             nixvim.homeModules.nixvim
             # Nixvim follows our nixpkgs; saying so explicitly silences its pin-mismatch warning.
             { programs.nixvim.nixpkgs.source = nixpkgs; }
+            # `nixpkgs#...` on the command line means the locked nixpkgs (modules/imperative).
+            { nix.registry.nixpkgs.flake = nixpkgs; }
           ];
         };
     in

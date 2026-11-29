@@ -6,6 +6,7 @@ in
 {
   imports = [
     ../modules/scripts
+    ../modules/imperative
     ../modules/shell
     ../modules/cli
     ../modules/git

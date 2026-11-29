@@ -41,6 +41,13 @@ The maintained guides to our shortcuts and customizations:
 | **[tmux](modules/tmux/README.md)** | Sessions, windows, pane navigation, zoom, and appearance |
 | **[Neovim](modules/neovim/README.md)** | Editing, search, splits, Git, terminals, and workstation run/test workflows |
 
+## What stays on one machine
+
+Two things differ per machine without touching git:
+
+- **Extra packages:** `np install vlc` puts a package in a personal Nix profile right away, with no switch. `np` lists them and `np upgrade` updates them. Details are in [modules/imperative](modules/imperative/README.md).
+- **Identity:** `profiles/user.local.nix` overrides the tracked username, name, and email, as described below.
+
 ## Using it as someone else
 
 Leave `profiles/user.default.nix` alone. Your identity goes in `profiles/user.local.nix`, which git ignores, so pulls never conflict with it:

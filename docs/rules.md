@@ -6,7 +6,7 @@ These are the rules for changing this repository. What each module does is in th
 
 Home Manager configurations are built from profiles in `profiles/`. `profiles/default.nix` lists the profiles a machine can switch to and the systems each one supports. The other files there are layers that profiles import:
 
-- `base.nix` holds identity and the terminal core: the shell and prompt, zoxide, CLI tools, Git, tmux, Neovim, and scripts. Every profile includes it.
+- `base.nix` holds identity and the terminal core: the shell and prompt, zoxide, CLI tools, Git, tmux, Neovim, and scripts, plus the personal Nix profile. Every profile includes it.
 - `workstation.nix` is base plus everything a personal machine has beyond the server core. Every profile except `server` includes it.
 - `server` is base alone; switch.sh picks its x86_64 or aarch64 build from the machine, so a Raspberry Pi uses it too. `pc` and `mac` are workstations. `nixos` adds `modules/desktop`.
 

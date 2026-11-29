@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Manage the personal Nix profile: packages installed by hand on this machine,
+# outside Home Manager. No switch is needed. modules/imperative puts the
+# profile on PATH and pins `nixpkgs` to the flake's lock.
+# Usage: np [COMMAND] [ARGS]  With no command it lists the profile.
+set -euo pipefail
+
+profile="${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/personal"
+
+usage() {
+  cat <<'EOF'
+Usage: np [COMMAND] [ARGS]
+
+  np                     list installed packages
+  np install PKG...      install; a bare name such as `vlc` means nixpkgs#vlc
+  np remove NAME...      remove
+  np upgrade [NAME...]   upgrade the named packages, or all of them
+  np history             show the profile's versions
+  np rollback            return to the previous version
+
+Any other command is passed to `nix profile` for the personal profile.
+EOF
+}
+
+# Unfree packages need both the variable and --impure, on every evaluation.
+evaluate() {
+  local command=$1
+  shift
+  mkdir -p "$(dirname "$profile")"
+  NIXPKGS_ALLOW_UNFREE=1 exec nix profile "$command" --profile "$profile" --impure "$@"
+}
+
+command=${1:-list}
+shift || true
+
+case "$command" in
+-h | --help | help)
+  usage
+  ;;
+install | add)
+  if (($# == 0)); then
+    usage >&2
+    exit 2
+  fi
+  packages=()
+  for package in "$@"; do
+    # Flake references, paths, options, and option values pass through.
+    if [[ "$package" =~ ^[A-Za-z_][A-Za-z0-9_.+\'-]*$ ]]; then
+      package="nixpkgs#$package"
+    fi
+    packages+=("$package")
+  done
+  evaluate add "${packages[@]}"
+  ;;
+upgrade)
+  if (($# == 0)); then
+    set -- --all
+  fi
+  evaluate upgrade "$@"
+  ;;
+*)
+  exec nix profile "$command" --profile "$profile" "$@"
+  ;;
+esac
