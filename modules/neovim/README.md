@@ -120,6 +120,9 @@ These shortcuts are available on `pc`, `mac`, and `nixos`. Starting a task saves
 ### Debugging
 
 Debugging uses nvim-dap with the dap-view panel. The panel opens with a session.
+TypeScript and JavaScript files launch through `tsx` (the project's copy or the editor's fallback), so extensionless imports and TypeScript syntax work under the Node debugger.
+Execution waits for source maps so early breakpoints in short scripts are not skipped.
+Breakpoint stops and debugger source links open in the code pane, keeping debugger panes intact even when they have focus.
 
 | Shortcut | Action |
 | --- | --- |

@@ -176,6 +176,7 @@ in
     neovim =
       assert builtins.length mappingKeys == builtins.length (lib.unique mappingKeys);
       neovimCheck "neovim-smoke-check" workstation ./neovim.lua [ pkgs.stdenv.cc ];
+    neovim-debug = neovimCheck "neovim-debug-check" workstation ./neovim-debug.lua [ ];
     nb =
       let
         package = builtins.head (

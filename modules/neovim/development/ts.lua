@@ -238,7 +238,12 @@ function M.debug()
   end
   local root = M.root() or vim.fs.dirname(file)
   dap.run({ type = "pwa-node", request = "launch", name = "Debug " .. vim.fs.basename(file),
-    program = file, cwd = root, runtimeExecutable = tool(root, "tsx") or "node", sourceMaps = true,
+    -- Plain Node cannot resolve bundler-style imports or strip parameter properties.
+    -- Keep js-debug's Node protocol, with tsx providing TypeScript transformation.
+    program = file, cwd = root, runtimeExecutable = tool(root, "tsx") or "tsx", sourceMaps = true,
+    -- tsx produces maps at runtime. Bind early breakpoints before executing,
+    -- or a short script can finish while its breakpoints are still provisional.
+    pauseForSourceMap = true,
     skipFiles = { "<node_internals>/**", "**/node_modules/**" } })
   return true
 end

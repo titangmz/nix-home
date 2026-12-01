@@ -6,7 +6,7 @@ Rust, TypeScript, Go, and Nix language support beyond highlighting and formattin
 
 ## Toolchain
 
-The editor carries rust-analyzer, rustc, Cargo, clippy, rustfmt, Node, and `tsc`, placed after the inherited `PATH`. A project that brings its own toolchain, through a direnv shell, a rustup override, or a Node version manager, is checked, formatted, and run with that one; the editor's is the fallback.
+The editor carries rust-analyzer, rustc, Cargo, clippy, rustfmt, Node, `tsc`, and `tsx`, placed after the inherited `PATH`. A project that brings its own toolchain, through a direnv shell, a rustup override, or a Node version manager, is checked, formatted, and run with that one; the editor's is the fallback.
 
 rust-analyzer runs clippy on save and builds in `target/rust-analyzer`, so it never holds the build lock a task is waiting for. That costs a second copy of the build artifacts.
 
@@ -40,7 +40,13 @@ The project decides the tools. Its lockfile names the package manager (Bun, pnpm
 
 nvim-dap is fetched from [GitHub](https://github.com/mfussenegger/nvim-dap) instead of the Codeberg source used by nixpkgs. The override retains nixpkgs’ pinned revision and content hash. A scoped plugin override makes dap-view use the same nvim-dap dependency, so it does not pull in the Codeberg source.
 
-`Space rd` starts what is under the cursor under the debugger: in Rust it builds the binary or test first, in TypeScript it launches the current file with Node, or the project's `tsx`. The panel with scopes, watches, breakpoints, threads, and the REPL opens with the session.
+`Space rd` starts what is under the cursor under the debugger: in Rust it builds the binary or test first; in TypeScript and JavaScript it launches the current file with `tsx`, using the project's copy when available and the editor's fallback otherwise. This supports extensionless imports, TSX, and TypeScript parameter properties that plain Node cannot run. The panel with scopes, watches, breakpoints, threads, and the REPL opens with the session.
+
+Bun projects also debug through Node and `tsx`; Bun-specific runtime APIs need a Bun debugger instead. Bun uses the [WebKit Inspector protocol](https://bun.sh/docs/runtime/debugger), which js-debug does not support.
+
+The debugger waits for runtime source maps before executing TypeScript, so breakpoints near the start of short scripts bind before those lines run.
+
+`workspace.debug` routes breakpoint stops and dap-view source links to an existing source window or the workspace's main editor. Protected debugger panes (`winfixbuf`) are never replaced; if every window is protected, navigation opens a source split.
 
 The [debugging shortcut reference](../README.md#debugging) lists the bindings.
 

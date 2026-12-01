@@ -52,6 +52,8 @@ in
         # Node runs and debugs TypeScript; tsc is the fallback type checker.
         nodejs_26
         typescript
+        # Debug TypeScript with extensionless imports and syntax Node cannot strip.
+        tsx
       ]
       # codelldb, the debug adapter rustaceanvim looks for. macOS uses Apple's instead.
       ++ lib.optional pkgs.stdenv.isLinux pkgs.vscode-extensions.vadimcn.vscode-lldb.adapter;
@@ -126,11 +128,14 @@ in
       };
     };
     plugins.dap.adapters.servers.pwa-node = {
-      host = "localhost";
+      host = "127.0.0.1";
       port = "\${port}";
       executable = {
         command = "${pkgs.vscode-js-debug}/bin/js-debug";
-        args = [ "\${port}" ];
+        args = [
+          "\${port}"
+          "127.0.0.1"
+        ];
       };
     };
     # Scopes, watches, breakpoints, and the REPL; opens and closes with a session.
@@ -138,14 +143,20 @@ in
       enable = debugger;
       package = debugPlugins.nvim-dap-view;
       settings.auto_toggle = true;
+      settings.switchbuf.__raw = "function(bufnr) return require('workspace.debug').window(bufnr) end";
     };
 
     extraFiles."lua/workspace/task.lua".source = ./task.lua;
     extraFiles."lua/workspace/rust.lua".source = ./rust.lua;
     extraFiles."lua/workspace/ts.lua".source = ./ts.lua;
     extraFiles."lua/workspace/lang.lua".source = ./lang.lua;
+    extraFiles."lua/workspace/debug.lua".source = ./debug.lua;
     # Loaded at startup: the task pane registers itself with the workspace layout.
-    extraConfigLua = "require('workspace.task')";
+    extraConfigLua =
+      "require('workspace.task')"
+      + lib.optionalString debugger ''
+        require('workspace.debug').setup()
+      '';
 
     plugins.edgy.settings.bottom = [
       {
