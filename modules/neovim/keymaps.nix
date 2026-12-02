@@ -25,6 +25,7 @@ in
       (map "<leader>bd" "<cmd>lua Snacks.bufdelete()<CR>" "Close buffer")
       (map "<leader>bo" "<cmd>lua Snacks.bufdelete.other()<CR>" "Close other buffers")
       (map "<leader>bs" "<cmd>write<CR>" "Save buffer")
+      (map "<leader>bS" "<cmd>wall<CR>" "Save all buffers")
       (map "<C-s>" "<cmd>write<CR>" "Save buffer")
       (mapIn "x" "<C-s>" "<cmd>write<CR><Esc>" "Save buffer")
       (mapIn "i" "<C-s>" "<cmd>write<CR><Esc>" "Save buffer")

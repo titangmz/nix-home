@@ -34,7 +34,7 @@ The project decides the tools. Its lockfile names the package manager (Bun, pnpm
 - Tests run with Bun, Vitest, or Jest, whichever the project has; then the package's `test` script; then `node --test`.
 - Files are formatted with Biome when the project has a `biome.json` and Biome installed, otherwise with Prettier. The project's own copy of either is used before the editor's.
 
-[vtsls](https://github.com/yioneko/vtsls) is the language server. The ESLint server attaches where the project has an ESLint configuration.
+[vtsls](https://github.com/yioneko/vtsls) is the language server. It updates imports when a file moves without asking first (`updateImportsOnFileMove`); the [editor reference](../README.md#moving-and-renaming-files) describes the move itself. The ESLint server attaches where the project has an ESLint configuration.
 
 ## Debugging
 

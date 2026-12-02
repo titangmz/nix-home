@@ -62,7 +62,13 @@ in
     plugins.lsp.servers = {
       nixd.enable = true;
       gopls.enable = true;
-      vtsls.enable = true;
+      vtsls = {
+        enable = true;
+        # Moving a file updates the imports that point at it, without asking.
+        settings = lib.genAttrs [ "typescript" "javascript" ] (_: {
+          updateImportsOnFileMove.enabled = "always";
+        });
+      };
       # Attaches only where the project has an ESLint configuration.
       eslint.enable = true;
     };

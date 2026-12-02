@@ -22,7 +22,7 @@ local function check()
     "<leader>rl", "<leader>rs", "<leader>rx", "<leader>ri", "<leader>rd",
     "<leader>db", "<leader>dc", "<leader>du",
     "<leader>uh", "<C-/>", "<C-_>", "-", "<leader>-",
-    "<leader><space>", "<C-s>", "<leader>um" }) do
+    "<leader><space>", "<C-s>", "<leader>um", "<leader>bS", "<leader>sr", "<leader>sf", "<leader>sw" }) do
     assert(not vim.tbl_isempty(mapping(key)), "Missing mapping: " .. key)
   end
   assert(mapping("<leader><space>").rhs:find("toggle_tree", 1, true), "Space Space is not the file tree")
@@ -47,7 +47,7 @@ local function check()
     assert(desc:find(action, 1, true), "Completion key " .. key .. " is " .. desc)
   end
   vim.cmd("bwipeout!")
-  for _, prefix in ipairs({ "f", "g", "l", "t", "c", "b", "w", "r", "d", "x", "n", "u" }) do
+  for _, prefix in ipairs({ "f", "g", "l", "t", "c", "b", "w", "r", "d", "x", "n", "u", "s" }) do
     assert(vim.tbl_isempty(mapping("<leader>" .. prefix)), "Executable prefix: " .. prefix)
   end
   assert(vim.o.termguicolors and vim.o.undofile)
@@ -491,6 +491,44 @@ local function check()
   vim.api.nvim_set_current_win(main)
   workspace.layout("main")
   settle()
+
+  -- Moving a file in the tree has the language servers fix the imports.
+  io.stderr:write("neovim: file moves\n")
+  local fs_actions = require("neo-tree.sources.filesystem.lib.fs_actions")
+  local function move(from, to)
+    local moved = false
+    fs_actions.move_node(from, to, function() moved = true end, root)
+    assert(vim.wait(20000, function() return moved end, 20), "The tree did not move " .. from)
+  end
+  local function first_line(path) return vim.api.nvim_buf_get_lines(vim.fn.bufnr(path), 0, 1, false)[1] end
+  -- vtsls sends its edits once it hears the file has moved: the import in the
+  -- file that uses it, and the moved file's own.
+  vim.fn.writefile({ "export const helper = (n: number) => n;" }, web .. "/src/helper.ts")
+  vim.fn.writefile({ 'import { helper } from "./helper.js";', "export const double = (n: number) => helper(n) * 2;" }, web .. "/src/math.ts")
+  vim.fn.writefile({ 'import { double } from "./math.js";', "console.log(double(2));" }, web .. "/src/app.ts")
+  vim.api.nvim_set_current_buf(ts_buf)
+  vim.cmd("edit!")
+  assert(vim.wait(60000, function() return #vim.diagnostic.get(ts_buf) == 0 end, 50), "vtsls did not resolve the new import")
+  move(web .. "/src/math.ts", web .. "/src/lib/math.ts")
+  assert(vim.wait(30000, function() return first_line(web .. "/src/app.ts") == 'import { double } from "./lib/math.js";' end, 50),
+    "Moving a TypeScript file left its importer behind: " .. first_line(web .. "/src/app.ts"))
+  assert(vim.wait(30000, function() return first_line(web .. "/src/lib/math.ts") == 'import { helper } from "../helper.js";' end, 50),
+    "The moved TypeScript file kept its old import: " .. tostring(first_line(web .. "/src/lib/math.ts")))
+  -- rust-analyzer is asked before the move, and renames the module declaration.
+  vim.fn.writefile({ "pub fn greet() {}" }, root .. "/src/greet.rs")
+  vim.fn.writefile({ "mod greet;", "fn main() {", "    greet::greet();", "}" }, root .. "/src/main.rs")
+  vim.api.nvim_set_current_buf(rust_buf)
+  vim.cmd("edit!")
+  local rename = { files = { { oldUri = vim.uri_from_fname(root .. "/src/greet.rs"), newUri = vim.uri_from_fname(root .. "/src/hello.rs") } } }
+  assert(vim.wait(120000, function()
+    local analyzer = vim.lsp.get_clients({ bufnr = rust_buf, name = "rust-analyzer" })[1]
+    local response = analyzer and analyzer:request_sync("workspace/willRenameFiles", rename, 5000)
+    return response and response.result and not vim.tbl_isempty(response.result)
+  end, 200), "rust-analyzer never learned of the new module")
+  move(root .. "/src/greet.rs", root .. "/src/hello.rs")
+  assert(first_line(root .. "/src/main.rs") == "mod hello;", "Renaming a Rust module left its declaration behind: " .. first_line(root .. "/src/main.rs"))
+  vim.cmd("silent wall")
+  assert(vim.fn.readfile(web .. "/src/app.ts")[1] == 'import { double } from "./lib/math.js";', "Saving every buffer missed an updated import")
 
   -- Format real fixtures using Nix-provided executables.
   io.stderr:write("neovim: formatters\n")

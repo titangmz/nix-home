@@ -22,6 +22,32 @@ local function check()
   vim.wait(180, function() return false end, 10)
   assert(not terminal.popup_open() and vim.api.nvim_get_current_win() == editor, "The toggle did not return to the editor")
 
+  -- Search and replace across the project: every match in every file, on disk.
+  vim.fn.writefile({ "hello again, hello" }, root .. "/more notes.txt")
+  local panel = require("grug-far").open({ prefills = { search = "hello", replacement = "goodbye" } })
+  assert(vim.wait(10000, function() return (panel:get_status_info().stats or {}).matches == 3 end, 20),
+    "The search did not find every match: " .. vim.inspect(panel:get_status_info()))
+  panel:replace()
+  assert(vim.wait(10000, function()
+    return vim.fn.readfile(root .. "/notes.txt")[1] == "goodbye"
+      and vim.fn.readfile(root .. "/more notes.txt")[1] == "goodbye again, goodbye"
+  end, 20), "Replace did not rewrite every match")
+  assert(vim.wait(10000, function() return panel:get_status_info().status ~= "progress" end, 20), "Replace never finished")
+  panel:close()
+  -- The same panel limited to one file, whose name may hold spaces.
+  vim.cmd.edit(vim.fn.fnameescape(root .. "/more notes.txt"))
+  vim.api.nvim_feedkeys(vim.keycode("<Space>sf"), "x", false)
+  panel = require("grug-far").get_instance()
+  panel:when_ready(function()
+    panel:update_input_values({ search = "goodbye" }, false)
+    -- The inputs are filled on the next tick.
+    vim.schedule(function() panel:search() end)
+  end)
+  assert(vim.wait(10000, function() return (panel:get_status_info().stats or {}).matches == 2 end, 20),
+    "Replacing in one file searched elsewhere: " .. vim.inspect(panel:get_status_info()))
+  panel:close()
+  vim.api.nvim_set_current_win(editor)
+
   assert(#errors == 0, table.concat(errors, "\n"))
   -- The task pane, the Rust keys, and the debugger belong to workstations.
   assert(not pcall(require, "workspace.task"), "The task pane leaked into the server editor")

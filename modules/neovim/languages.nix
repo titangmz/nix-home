@@ -14,6 +14,11 @@ in
     extraPackages = [ pkgs.shellcheck ];
     plugins.lsp = {
       enable = true;
+      # Neovim does not move files itself; modules/neovim/navigation does.
+      capabilities = ''
+        capabilities.workspace.fileOperations.willRename = true
+        capabilities.workspace.fileOperations.didRename = true
+      '';
       servers = {
         bashls.enable = true;
         jsonls.enable = true;

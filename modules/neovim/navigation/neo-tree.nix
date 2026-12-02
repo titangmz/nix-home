@@ -21,6 +21,11 @@ let
     __unkeyed-1 = command;
     config.show_path = "relative";
   };
+  # Language servers update imports around a move or rename.
+  onRename = event: step: {
+    inherit event;
+    handler.__raw = "function(args) require('workspace.rename').${step}(args.source, args.destination) end";
+  };
 in
 {
   programs.nixvim = {
@@ -41,6 +46,12 @@ in
         enable_diagnostics = true;
         close_if_last_window = false;
         popup_border_style = "rounded";
+        event_handlers = [
+          (onRename "before_file_move" "will")
+          (onRename "before_file_rename" "will")
+          (onRename "file_moved" "did")
+          (onRename "file_renamed" "did")
+        ];
         use_popups_for_input = false;
         open_files_do_not_replace_types = [
           "terminal"

@@ -19,7 +19,7 @@ Blink completion accepts with Insert-mode `Tab` (or Ctrl-e, or Ctrl-y) and dismi
 | `Tab` / `Shift-Tab`, `]b` / `[b` | Next / previous buffer |
 | `Space bn` | New empty buffer |
 | `Space bd` / `Space bo` | Close this buffer / other buffers |
-| `Space bs` | Save buffer |
+| `Space bs` / `Space bS` | Save this buffer / every buffer |
 | `Ctrl-s` | Save in Normal, Insert, or Visual mode; Insert and Visual mode return to Normal |
 | `Esc` | Clear search highlighting in Normal mode |
 | `<` / `>` in Visual mode | Indent and keep the selection |
@@ -63,6 +63,29 @@ These controls manage Neovim splits; tmux panes have their [own controls](../tmu
 In Telescope's input: `Ctrl-j` / `Ctrl-k` move the selection, `Ctrl-v` / `Ctrl-x` open in a vertical / horizontal split, and `Esc` closes the picker.
 
 Oil edits directories as buffers: change names or add entries, then save to apply. Its configured controls are `Ctrl-v` / `Ctrl-x` to open in a vertical / horizontal split, `Ctrl-r` to refresh, `Backspace` for the parent, `gh` to toggle hidden files, and `q` to close.
+
+## Search and replace
+
+| Shortcut | Action |
+| --- | --- |
+| `Space sr` | Search and replace across the project |
+| `Space sf` | Search and replace in the current file |
+| `Space sw` | Search and replace the word under the cursor across the project |
+
+`Space sr` and `Space sf` also work from Visual mode, where the selection becomes the search text.
+
+The keys open a [grug-far](https://github.com/MagicDuck/grug-far.nvim) panel beside the editor with fields for the search (a ripgrep regular expression), the replacement, a file filter, flags, and paths. Matches are listed below the fields as you type, each with its replacement previewed. `Tab` and `Shift-Tab` move between the fields. In Normal mode inside the panel:
+
+| Shortcut | Action |
+| --- | --- |
+| `Space r` | Replace every match |
+| `Space j` / `Space k` | Replace the match under the cursor and move to the next / previous one |
+| `Enter` | Go to the match under the cursor |
+| `Space q` | Send the matches to quickfix |
+| `Space c` | Close the panel |
+| `g?` | Show every panel action |
+
+Replacements are written straight to disk. To leave a match out, delete its line from the results before replacing everything.
 
 ## Code and diagnostics
 
@@ -162,6 +185,12 @@ Selected text, the current row in pickers and completion, and the file tree's cu
 The project root is the directory Neovim was started in, whether or not it is a Git repository; the tree, search, and terminals all work from it. Only a file opened from outside that directory brings its own root: its repository, or its folder when it has none.
 
 There are two. `Space l1` is the main layout: the editor, with the task output docked below on workstations once a task or `Space to` shows it. `Space l2` opens the Git review (Diffview) in its own tab; `Space l1` closes it and returns to the editor with its splits and unsaved edits intact.
+
+## Moving and renaming files
+
+Moving or renaming a file or folder in the file tree (`m`, `r`, or cut and paste) or in Oil tells the attached language servers, which update the imports that point at it and the moved file's own relative imports. This works where a server supports it: TypeScript and JavaScript through vtsls, and Rust module declarations through rust-analyzer, both on workstations. Other files move without edits.
+
+The updates arrive in buffers as unsaved changes, the same as `Space cr` renaming a symbol. Review them and save everything with `Space bS`.
 
 ## File tree
 

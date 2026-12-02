@@ -3,8 +3,10 @@
     ./telescope.nix
     ./neo-tree.nix
     ./oil.nix
+    ./grug-far.nix
   ];
   programs.nixvim = {
+    extraFiles."lua/workspace/rename.lua".source = ./rename.lua;
     plugins.trouble.enable = true;
     keymaps = [
       {
