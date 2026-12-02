@@ -225,7 +225,13 @@ local function check()
   vim.o.columns = 90
   workspace.apply()
   settle()
-  local splits = #vim.api.nvim_tabpage_list_wins(0)
+  -- Notifications come and go on their own schedule, so they are not counted.
+  local function windows()
+    return #vim.tbl_filter(function(win)
+      return vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= "snacks_notif"
+    end, vim.api.nvim_tabpage_list_wins(0))
+  end
+  local splits = windows()
   workspace.toggle_tree()
   settle()
   assert(popup(), "Narrow screen did not open the popup")
@@ -233,7 +239,7 @@ local function check()
   settle()
   assert(not workspace.tree_window(), "Esc did not close the popup")
   -- The popup closes at once; its leftover windows can take a few event loops longer.
-  assert(vim.wait(2000, function() return #vim.api.nvim_tabpage_list_wins(0) == splits end, 10),
+  assert(vim.wait(2000, function() return windows() == splits end, 10),
     "The tree left a window behind")
   vim.o.columns = 200
   workspace.apply()
