@@ -167,7 +167,7 @@ Terminals without the extended key protocol send `Ctrl-/` as `Ctrl-_`, so both a
 
 ## Screen
 
-Neovim draws nothing on its first row, so it never runs into a tmux status bar above it. Each editor window starts with a header row instead: blank when it is the only window, and naming its file in a pill once the window is split, the current one highlighted. Open buffers are listed as pills in the statusline at the bottom; `Tab` and `Shift-Tab` move between them. Lualine uses the `catppuccin-nvim` theme supplied by Catppuccin, following the editor's selected flavour.
+Neovim draws nothing on its first row, so it never runs into a tmux status bar above it. Each editor window starts with a header row instead: blank when it is the only window, and naming its file in a pill once the window is split, the current one highlighted. Open buffers are listed as pills in the statusline at the bottom; `Tab` and `Shift-Tab` move between them. While a macro is being recorded the statusline shows `recording @` and its register next to the mode; `q` stops the recording, and which-key stays hidden until then. Lualine uses the `catppuccin-nvim` theme supplied by Catppuccin, following the editor's selected flavour.
 
 ## Markdown
 

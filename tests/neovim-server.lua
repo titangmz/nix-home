@@ -22,6 +22,15 @@ local function check()
   vim.wait(180, function() return false end, 10)
   assert(not terminal.popup_open() and vim.api.nvim_get_current_win() == editor, "The toggle did not return to the editor")
 
+  -- Recording a macro hides which-key, so the statusline has to say so.
+  local function statusline() return vim.api.nvim_eval_statusline(vim.o.statusline, {}).str end
+  vim.cmd("normal! qg")
+  assert(vim.wait(2000, function() return statusline():find("recording @g", 1, true) ~= nil end, 10),
+    "The statusline hides a macro recording: " .. statusline())
+  vim.cmd("normal! q")
+  assert(vim.wait(2000, function() return not statusline():find("recording", 1, true) end, 10),
+    "The statusline still shows a finished recording")
+
   -- The jump key: type the start of a word on screen, then its label.
   vim.cmd.enew()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, { "alpha beta", "gamma delta", "one world", "two words" })

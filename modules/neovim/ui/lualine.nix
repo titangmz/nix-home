@@ -3,6 +3,16 @@ let
   wide = columns: { __raw = "function() return vim.o.columns >= ${toString columns} end"; };
 in
 {
+  # The register is still set while RecordingLeave runs, so redraw after it.
+  programs.nixvim.autoCmd = [
+    {
+      event = [
+        "RecordingEnter"
+        "RecordingLeave"
+      ];
+      callback.__raw = "function() vim.schedule(function() require('lualine').refresh() end) end";
+    }
+  ];
   programs.nixvim.plugins.lualine = {
     enable = true;
     settings = {
@@ -19,7 +29,15 @@ in
         "trouble"
       ];
       sections = {
-        lualine_a = [ "mode" ];
+        lualine_a = [
+          "mode"
+          # Nothing else says a macro is being recorded, and which-key stays
+          # hidden until it stops.
+          {
+            __unkeyed-1.__raw = "function() return 'recording @' .. vim.fn.reg_recording() end";
+            cond.__raw = "function() return vim.fn.reg_recording() ~= '' end";
+          }
+        ];
         lualine_b = [
           {
             __unkeyed-1 = "branch";
