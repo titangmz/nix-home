@@ -4,6 +4,7 @@
     ./neo-tree.nix
     ./oil.nix
     ./grug-far.nix
+    ./flash.nix
   ];
   programs.nixvim = {
     extraFiles."lua/workspace/rename.lua".source = ./rename.lua;

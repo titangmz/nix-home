@@ -22,6 +22,14 @@ local function check()
   vim.wait(180, function() return false end, 10)
   assert(not terminal.popup_open() and vim.api.nvim_get_current_win() == editor, "The toggle did not return to the editor")
 
+  -- The jump key: type the start of a word on screen, then its label.
+  vim.cmd.enew()
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, { "alpha beta", "gamma delta", "one world", "two words" })
+  vim.api.nvim_feedkeys("swoa", "x", false)
+  assert(vim.deep_equal(vim.api.nvim_win_get_cursor(0), { 3, 4 }), "The jump key did not reach the first match: "
+    .. vim.inspect(vim.api.nvim_win_get_cursor(0)))
+  vim.cmd("bwipeout!")
+
   -- Search and replace across the project: every match in every file, on disk.
   vim.fn.writefile({ "hello again, hello" }, root .. "/more notes.txt")
   local panel = require("grug-far").open({ prefills = { search = "hello", replacement = "goodbye" } })

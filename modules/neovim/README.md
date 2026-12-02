@@ -58,7 +58,10 @@ These controls manage Neovim splits; tmux panes have their [own controls](../tmu
 | `Space fk` | Find keymaps |
 | `Space fr` / `Space fR` | Recent files / resume the last picker |
 | `Space fd` | Find workspace diagnostics |
+| `s` | Jump to text on screen, in Normal or Visual mode |
 | `-` / `Space -` | Edit the parent directory with Oil, in place / floating |
+
+`s` is [flash](https://github.com/folke/flash.nvim): type the first characters of where you want to go, and every match visible in any window gets a one-letter label; press the label to put the cursor there. From Visual mode it extends the selection to that spot, so `v`, `s`, a label, then `d` deletes up to it. `Esc` cancels. The built-in `s` it replaces is the same as `cl`.
 
 In Telescope's input: `Ctrl-j` / `Ctrl-k` move the selection, `Ctrl-v` / `Ctrl-x` open in a vertical / horizontal split, and `Esc` closes the picker.
 
